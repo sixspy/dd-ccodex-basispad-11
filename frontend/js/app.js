@@ -29,6 +29,8 @@ createApp({
     const walletTxs = ref([]);
     const events = ref([]);
     const stubs = ref([]);
+    const auditLogs = ref([]);
+    const writeLocks = ref([]);
     const health = ref({});
 
     const title = computed(() => ({
@@ -68,6 +70,8 @@ createApp({
         BasisAPI.walletTxs().then((d) => (walletTxs.value = d)),
         BasisAPI.timeline().then((d) => (events.value = d)),
         BasisAPI.stubs().then((d) => (stubs.value = d)),
+        BasisAPI.audit(200).then((d) => (auditLogs.value = d)),
+        BasisAPI.locks().then((d) => (writeLocks.value = d)),
         BasisAPI.health().then((d) => (health.value = d)),
       ];
       await Promise.all(tasks);
@@ -105,7 +109,7 @@ createApp({
     return {
       user, page, loginForm, loginErr, title, summary, instruments, sleeves, tickets, fills,
       fundingSnapshots, fundingLedgers, marks, mtm, marginStates, liqs, batches,
-      riskLimits, riskRequests, wallets, walletTxs, events, stubs, health,
+      riskLimits, riskRequests, wallets, walletTxs, events, stubs, auditLogs, writeLocks, health,
       refresh, doLogin, doLogout,
     };
   },
@@ -152,13 +156,14 @@ createApp({
           <button class="btn secondary" @click="doLogout">退出</button>
         </div>
       </div>
-      <DashboardView v-if="page==='dashboard'" :summary="summary" />
+      <DashboardView v-if="page==='dashboard'" :summary="summary" :audit-logs="auditLogs" :write-locks="writeLocks" />
       <InstrumentsView v-else-if="page==='instruments'" :rows="instruments" />
-      <SleevesView v-else-if="page==='sleeves'" :rows="sleeves" @refresh="refresh" />
+      <SleevesView v-else-if="page==='sleeves'" :rows="sleeves" :margin-states="marginStates" @refresh="refresh" />
       <TicketsView v-else-if="page==='tickets'" :rows="tickets" :instruments="instruments" :sleeves="sleeves" @refresh="refresh" />
       <FillsView v-else-if="page==='fills'" :rows="fills" />
       <FundingView v-else-if="page==='funding'" :snapshots="fundingSnapshots" :ledgers="fundingLedgers" :instruments="instruments" @refresh="refresh" />
-      <MarksView v-else-if="page==='marks'" :rows="marks" :mtm="mtm" :instruments="instruments" @refresh="refresh" />
+      <MarksView v-else-if="page==='marks'" :rows="marks" :mtm="mtm" :instruments="instruments"
+        :audit-logs="auditLogs" :write-locks="writeLocks" :margin-states="marginStates" @refresh="refresh" />
       <MarginView v-else-if="page==='margin'" :states="marginStates" :liqs="liqs" :sleeves="sleeves" @refresh="refresh" />
       <SettleView v-else-if="page==='settle'" :batches="batches" @refresh="refresh" />
       <RiskView v-else-if="page==='risk'" :limits="riskLimits" :requests="riskRequests" :sleeves="sleeves" @refresh="refresh" />

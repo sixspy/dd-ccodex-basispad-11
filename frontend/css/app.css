@@ -78,3 +78,7 @@ button.btn.danger { background: var(--danger); color: #2b0d0d; }
 .tag.bad { background: #3a2020; color: var(--danger); }
 .err { color: var(--danger); font-size: 13px; margin-top: 8px; }
 .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+/* basispad-11：占用/可用穿线必须显红，禁止假绿 */
+td.bad, .kpi .value.bad { color: var(--danger); font-weight: 600; }
+td.warn, .kpi .value.warn { color: var(--warn); font-weight: 600; }
+button.btn:disabled { opacity: 0.6; cursor: not-allowed; }
